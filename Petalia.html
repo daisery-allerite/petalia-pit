@@ -1,0 +1,83 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Petalia • Bouquet pre-orders</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1120px,92%);background:#fffcf7;color:#462735;font:15px/1.5 system-ui}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:20px 0;border-bottom:1px solid #eadedb}strong,h1,h2{font:normal 31px Georgia;margin:0}strong{color:#922e50}button,input,select,textarea{font:inherit;border:1px solid #dfced2;border-radius:12px;padding:10px 15px;color:inherit;background:white}button{cursor:pointer;font-weight:600;border-radius:30px;font-size:14px}button:hover{border-color:#93254c}.primary,[aria-pressed=true]{background:#91274a;color:white;border-color:transparent}.primary:hover{background:#721634}section{text-align:center;padding:44px 0 30px}small{font:bold 11px system-ui;letter-spacing:2px;color:#97395b}h1{font-size:clamp(40px,6vw,72px);margin:10px auto}i{color:#ab4365}p,footer{color:#775e66;margin:8px 0 18px}nav{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 22px}article{background:white;border-radius:22px;overflow:hidden;border:1px solid #eee2df}svg{display:block;width:100%}article>div{padding:20px}h2{font-size:26px}b{font-size:19px}footer{padding:24px 0;font-size:13px}dialog{width:min(455px,95%);border:none;border-radius:20px;padding:24px;color:inherit}dialog::backdrop{background:#35132177}label{display:block;font-size:14px;margin:10px 0}input,select,textarea{width:100%;display:block;margin-top:4px}.row label{flex:1;min-width:0}pre{font:14px/1.6 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff3f4;padding:14px;border-radius:12px}hr{margin:20px 0;border:1px solid #f3ecec}
+ .flower{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 35%}main h2{font-size:23px}main article>div{padding:16px}main p{margin:6px 0 12px}nav{max-width:820px;margin:auto}nav button{padding:7px 14px}#login aside img{width:80%;margin:18px auto;border-radius:50% 50% 12px 12px}#login aside{padding:22px 0}#dashboard img{width:155px;border-radius:14px}section{padding:26px 0}section h1{font-size:clamp(38px,5vw,58px)} </style>
+<style>
+[hidden]{display:none!important}#login{display:grid;grid-template-columns:1fr 1fr;max-width:920px;margin:6vh auto;background:white;border:1px solid #eeddda;border-radius:26px;overflow:hidden;box-shadow:0 20px 65px #72243d0d}#login form{padding:clamp(22px,4vw,55px)}#login h2{font-size:38px;margin-top:25px}#login button{flex:1}#login .primary{width:100%;margin:15px 0}#login aside{background:#f8dfdf;display:grid;align-content:center;text-align:center}#login svg{margin:25px auto;width:90%}#login a{color:#91274a}#login p{font-size:14px}#dashboard{padding:32px 0}#dashboard article{padding:18px;margin:14px 0}header .row{flex-wrap:wrap;justify-content:end}@media(max-width:680px){#login{display:block;margin:20px auto}#login aside{display:none}header button{padding:8px;font-size:12px}}
+</style><header><strong>✿ Petalia</strong><div class=row id=actions></div></header>
+<div id=login></div><div id=dashboard hidden></div><section hidden><small>HAND-TIED BOUQUETS</small><h1>Say it with <i>flowers.</i></h1><p>Choose your blooms and schedule pickup at least a day ahead.</p><nav></nav></section>
+<main hidden></main><footer>Petalia · Pickup orders · Prices in PHP</footer>
+<dialog><div class=row><h2 id=heading></h2><button onclick="box.close()" aria-label="Close">✕</button></div><div id=panel></div></dialog>
+<script>
+const items=[["Classic Red Rose Bouquet","Roses",850],["Sunshine Sunflower Bouquet","Sunflowers",750],["Pink Lily Bouquet","Lilies",950],["Pastel Tulip Bouquet","Tulips",1100],["Sweet Carnation Bouquet","Carnations",900],["Baby's Breath Bouquet","Baby's Breath",650],["Blue Hydrangea Bouquet","Hydrangeas",1250],["Sweetheart Mixed Bouquet","Mixed",1200],["Gerbera Bouquet","Gerberas",800],["Orchid Bouquet","Orchids",1350],["Pure White Rose Bouquet","Roses",1000],["Peony Bouquet","Peonies",1500]]
+function art(v,k){return '<img class="flower" src="photos/'+k+'.png" alt="'+esc(v[0])+'">'}
+const box=document.querySelector('dialog'),nav=document.querySelector('nav'),main=document.querySelector('main'),key='petalia-v1',money=n=>'₱'+n.toLocaleString('en-PH')
+function filter(t){
+nav.innerHTML=['All bouquets',...new Set(items.map(v=>v[1]))].map(s=>'<button aria-pressed="'+(s===t)+'">'+s+'</button>').join('')
+main.innerHTML=items.map((v,k)=>data.products[k].available&&(t===v[1]||t==='All bouquets')?'<article>'+art(v,k)+'<div><h2>'+esc(v[0])+'</h2><p>'+v[1]+' · Hand-tied</p><div class=row><b>'+money(v[2])+'</b><button class=primary onclick="order('+k+')">Pre-order →</button></div></div></article>':'').join('')}
+nav.onclick=e=>{if(e.target.tagName==='BUTTON')filter(e.target.textContent)}
+function order(k){
+let [name,,price]=items[k],day=new Date()
+day.setDate(day.getDate()+1)
+let min=[day.getFullYear(),day.getMonth()+1,day.getDate()].map(n=>String(n).padStart(2,'0')).join('-')
+show(name)
+panel.innerHTML='<form><label>Full name<input required maxlength=80 pattern=".*\\S.*" name=customer autocomplete=name></label><label>Mobile number<input required type=tel name=phone placeholder="09XXXXXXXXX" pattern="09[0-9]{9}" title="11 digits starting with 09"></label><label>Pickup date<input required type=date name=pickup min="'+min+'"></label><div class=row><label>Pickup time<select name=slot>'+['9 AM','11 AM','1 PM','3 PM','5 PM'].map(s=>'<option>'+s+'</option>').join('')+'</select></label><label>Quantity<input type=number name=qty required min=1 max=99 value=1></label></div><label>Card message (optional)<textarea name=note maxlength=240></textarea></label><p>Your florist will review this request.</p><div class=row><b id=total>'+money(price)+'</b><button class=primary>Submit pre-order</button></div></form>'
+let f=panel.firstChild
+f.oninput=()=>total.textContent=money(price*Number(f.elements.qty.value))
+f.onsubmit=async e=>{
+e.preventDefault()
+let a=Object.fromEntries(new FormData(f))
+if(await api('order',{...a,k,price,qty:+a.qty})){box.close();render('orders')}}
+}
+let data
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+async function api(path,a={}){
+try{
+let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)})
+let result=await r.json()
+if(!r.ok){alert(result.error||'Request failed');return false}
+data=result;return true
+}catch{alert('Open Start.cmd and keep the server running.');return false}}
+function auth(role='customer',signup=false){
+let admin=role==='admin'
+if(admin)signup=data.setup
+login.innerHTML='<aside><strong>Say it with <i>flowers.</i></strong>'+art(items[11],11)+'<small>HAND-TIED WITH LOVE</small></aside><form><div class=row><button type=button aria-pressed="'+!admin+'" onclick="auth()">Customer</button><button type=button aria-pressed="'+admin+'" onclick="auth(\'admin\')">Admin</button></div><h2>'+(signup?admin?'Set up admin':'Create account':admin?'Admin login':'Welcome back')+'</h2><p>'+(admin?'Manage bouquets and pickup orders.':'Choose your blooms and track your orders.')+'</p><label>Email address<input required type=email name=email autocomplete=username placeholder="you@example.com"></label><label>Password<input type=password name=password required minlength=8 maxlength=128 placeholder="At least 8 characters" autocomplete="'+(signup?'new':'current')+'-password"></label>'+(admin&&signup?'<label>Setup code from server window<input required name=code></label>':'')+'<button class=primary>'+(signup?'Create account':'Log in')+' →</button>'+(admin?'':'<a href="#" id=switcher>'+(signup?'Already registered? Log in':'New to Petalia? Sign up')+'</a>')+'</form>'
+if(!admin)document.querySelector('#switcher').onclick=e=>{e.preventDefault();auth(role,!signup)}
+login.querySelector('form').onsubmit=async e=>{e.preventDefault();if(await api(signup?'signup':'login',{role,...Object.fromEntries(new FormData(e.target))}))render()}
+}
+async function refresh(view){if(await api('state'))render(view)}
+function render(view){
+let u=data.user,admin=u?.role==='admin'
+view=view||(admin?'orders':'shop')
+actions.innerHTML=''
+login.hidden=!!u;login.innerHTML=''
+document.querySelector('section').hidden=main.hidden=!u||view!=='shop'
+dashboard.hidden=!u||view==='shop';dashboard.innerHTML='';main.innerHTML='';panel.innerHTML=''
+if(!u)return auth()
+data.products.forEach(p=>{items[p.id][0]=p.name;items[p.id][2]=p.price})
+actions.innerHTML='<button id=browse>Bouquets</button><button id=track>'+(admin?'Orders':'My orders')+'</button><button id=exitBtn>Log out</button>'
+browse.onclick=()=>refresh(admin?'products':'shop')
+track.onclick=()=>refresh('orders')
+exitBtn.onclick=async()=>{if(await api('logout'))location.reload()}
+if(view==='shop')return filter('All bouquets')
+dashboard.innerHTML='<small>'+(admin?'ADMIN':'CUSTOMER')+' · '+esc(u.email)+'</small><h2>'+(view==='products'?'Manage bouquets':admin?'Pickup orders':'My orders')+'</h2>'
+if(view==='products')return data.products.forEach(p=>{
+let f=document.createElement('form')
+f.innerHTML='<article>'+art(items[p.id],p.id)+'<label>Bouquet name<input required maxlength=45 name=titleText value="'+esc(p.name)+'"></label><label>Price (₱)<input type=number required min=1 max=999999 name=price value="'+p.price+'"></label><label><input style="display:inline;width:auto" type=checkbox name=visible '+(p.available?'checked':'')+'> Available</label><button class=primary>Save changes</button></article>'
+f.onsubmit=async e=>{e.preventDefault();if(await api('product',{id:p.id,name:f.titleText.value,price:+f.price.value,available:f.visible.checked}))f.querySelector('button').textContent='Saved ✓'}
+f.oninput=()=>f.querySelector('button').textContent='Save changes'
+dashboard.append(f)})
+if(!data.orders.length)dashboard.innerHTML+='<p>No orders yet.</p>'
+data.orders.forEach(o=>{
+let card=document.createElement('article')
+card.innerHTML='<b>#'+o.id+' · '+o.status+'</b><pre>'+esc(o.details)+'</pre>'
+if(admin){
+let sel=document.createElement('select')
+for(let status of ['Pending','Confirmed','Ready','Completed','Cancelled'])sel.add(new Option(status,status,false,status===o.status))
+sel.onchange=async()=>{if(await api('status',{id:o.id,status:sel.value}))render('orders')}
+card.append(sel)}
+dashboard.append(card)})
+}
+if(location.protocol==='file:')login.innerHTML='<form><h2>Open Start.cmd</h2><p>Run Start.cmd in the same folder to launch Petalia with secure login and order storage.</p></form>'
+else refresh()
+</script></html>
