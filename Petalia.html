@@ -29,6 +29,7 @@ e.preventDefault()
 let a=Object.fromEntries(new FormData(f))
 if(await api('order',{...a,k,price,qty:+a.qty})){box.close();render('orders')}}
 }
+function show(t){heading.textContent=t;box.showModal()}
 let data
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 async function api(path,a={}){
